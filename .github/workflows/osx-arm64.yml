@@ -28,9 +28,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        # macos-15 ships Python 3.15, but depot_tools' gsutil only supports
+        # 3.9-3.13. Put a supported interpreter first on PATH for gclient sync.
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - name: Clone Google V8
         run: |
-          python3 -m pip install --break-system-packages wheel setuptools
+          python3 -m pip install wheel setuptools
           echo "::group::Clone Google V8"
           python3 setup.py checkout_v8
           echo "::endgroup::"
@@ -51,7 +57,7 @@ jobs:
         if: ${{ steps.restore-v8.outputs.cache-hit != 'true' }}
         continue-on-error: false
         run: |
-          python3 -m pip install --break-system-packages setuptools wheel
+          python3 -m pip install setuptools wheel
           echo "::group::v8"
           python3 build.py --v8-only --skip-v8-sync
           echo "::endgroup::"
