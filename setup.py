@@ -3,6 +3,7 @@
 import logging
 import shutil
 import subprocess
+import sys
 
 from setuptools import setup, Extension
 from setuptools.command.build_ext import build_ext
@@ -116,17 +117,38 @@ def checkout_v8():
     if not success:
         exit(1)
 
+    # On platforms where V8 13.1's hooks cannot run (macOS arm64: gsutil 4.68
+    # via vpython has no arm64 numpy and its bundled six is unusable on modern
+    # Python), STPYV8_V8_NOHOOKS=1 skips those hooks. None of them (dsymutil,
+    # wasm tests, ...) are needed to build v8_monolith.
+    nohooks = os.environ.get("STPYV8_V8_NOHOOKS") == "1"
+    sync_args = ["sync", "-D", "-j8"]
+    if nohooks:
+        sync_args.append("--nohooks")
+
     success, _, __ = exec_cmd(
         os.path.join(DEPOT_HOME, "gclient"),
-        "sync",
-        "-D",
-        "-j8",
+        *sync_args,
         cwd=os.path.dirname(V8_HOME),
         msg="Syncing Google V8 code",
     )
 
     if not success:
         exit(1)
+
+    if nohooks:
+        # gclient --nohooks skips build/util/lastchange.py; V8's build needs
+        # the generated headers or it cannot derive its version.
+        lastchange = os.path.join(V8_HOME, "build", "util", "lastchange.py")
+        if os.path.isfile(lastchange):
+            for output in ("build/util/LASTCHANGE", "build/util/LASTCHANGE.committime"):
+                exec_cmd(
+                    sys.executable,
+                    lastchange,
+                    "-o", output,
+                    cwd=V8_HOME,
+                    msg="Generating {}".format(output),
+                )
 
     # On Linux, install additional dependencies, per
     # https://v8.dev/docs/build step 4
