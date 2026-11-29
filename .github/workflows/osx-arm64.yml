@@ -18,7 +18,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-14]
+        os: [macos-15]
     outputs:
       v8-hash: ${{ steps.v8-hash.outputs.v8-hash }}
     steps:
@@ -68,7 +68,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-14]
+        os: [macos-15]
         python-version: ['3.10', '3.11', '3.12', '3.13']
     env:
       ARCH: arm64
