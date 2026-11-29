@@ -9,6 +9,10 @@ on:
 env:
   V8_HOME: ${{ github.workspace }}/v8
   DEPOT_HOME: ${{ github.workspace }}/depot_tools
+  # V8 13.1's .vpython3 requires numpy==1.21.1+supported.1, which has no arm64
+  # wheel in Chrome's artifact registry. Bypass vpython's managed env so gclient
+  # hooks and gn/ninja use the system Python instead.
+  VPYTHON_BYPASS: "manually managed python not supported by chrome operations"
 jobs:
   build-v8:
     # If Google V8 is in the workflow cache, don't build it.
