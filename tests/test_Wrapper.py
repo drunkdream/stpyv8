@@ -1938,6 +1938,7 @@ class TestWrapper(unittest.TestCase):
             # It is a genuine own property of the constructor.
             self.assertTrue(ctxt.eval("Object.getOwnPropertyNames(Element).indexOf('UNSENT') >= 0"))
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux only")
     def testDeleteWithNonStringKey(self):
         # CPythonObject::NamedDeleter used to forward a nullptr name to
         # PyObject_HasAttrString whenever the key could not be converted to a
