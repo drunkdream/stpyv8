@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import sys
 import unittest
 
 import STPyV8
@@ -13,7 +12,6 @@ class TestContext(unittest.TestCase):
             self.assertEqual(2, context.eval("1+1"))
             self.assertEqual("Hello world", context.eval("'Hello ' + 'world'"))
 
-    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux only")
     def test_eval_outside_with_does_not_crash(self):
         """ctx.eval() must re-enter its context when called by a late callback."""
         with STPyV8.JSContext() as ctx:

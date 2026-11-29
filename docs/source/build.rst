@@ -23,7 +23,7 @@ STPyV8 is avaliable on PyPI (starting from release v12.0.267.16) and officially 
 Python 3.9+
 
 .. code-block:: sh
-    $ pip install stpyv8
+    $ pip install st-pyv8
 
 Be aware that, starting from STPyV8 v12.0.267.14, installing boost-python and some other
 boost dependencies is not required anymore while it is still required if you're installing

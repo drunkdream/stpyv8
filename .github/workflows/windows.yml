@@ -223,7 +223,18 @@ jobs:
           }
       - name: Install wheel
         run: |
-          python -m pip install --find-links=${{ env.DIST_NAME }} stpyv8
+          # Install the just-built wheel by path. This repo's package is
+          # `st-pyv8`, but PyPI has a different `stpyv8` package that also
+          # publishes 13.1.201.22, so `pip install --find-links=... stpyv8`
+          # pulled that unrelated wheel (no JSModule / ContextScopeGuard) and
+          # crashed on Windows. Installing by path with --no-index avoids it.
+          $wheel = Get-ChildItem -Path ${{ env.DIST_NAME }} -Filter *.whl | Select-Object -First 1
+          if (-not $wheel) {
+            echo "::error::No wheel found in ${{ env.DIST_NAME }}"
+            exit 1
+          }
+          Write-Host "Installing $($wheel.FullName)"
+          python -m pip install --force-reinstall --no-index $wheel.FullName
           if (-not $?) {
             echo "::error::Wheel installation failed"
             exit 1
@@ -328,7 +339,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/stpyv8
+      url: https://pypi.org/p/st-pyv8
     permissions:
       id-token: write
     steps:

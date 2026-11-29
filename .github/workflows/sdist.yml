@@ -32,7 +32,7 @@ jobs:
     needs: [build]
     environment:
       name: pypi
-      url: https://pypi.org/p/stpyv8
+      url: https://pypi.org/p/st-pyv8
     permissions:
       id-token: write
     steps:
