@@ -227,14 +227,16 @@ jobs:
           # `st-pyv8`, but PyPI has a different `stpyv8` package that also
           # publishes 13.1.201.22, so `pip install --find-links=... stpyv8`
           # pulled that unrelated wheel (no JSModule / ContextScopeGuard) and
-          # crashed on Windows. Installing by path with --no-index avoids it.
+          # crashed on Windows. Installing by path with --force-reinstall
+          # avoids it; --no-deps skips re-resolving importlib_resources on
+          # Python 3.9 (already installed in the Build wheel step).
           $wheel = Get-ChildItem -Path ${{ env.DIST_NAME }} -Filter *.whl | Select-Object -First 1
           if (-not $wheel) {
             echo "::error::No wheel found in ${{ env.DIST_NAME }}"
             exit 1
           }
           Write-Host "Installing $($wheel.FullName)"
-          python -m pip install --force-reinstall --no-index $wheel.FullName
+          python -m pip install --force-reinstall --no-deps $wheel.FullName
           if (-not $?) {
             echo "::error::Wheel installation failed"
             exit 1
