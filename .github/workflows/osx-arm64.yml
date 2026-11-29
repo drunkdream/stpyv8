@@ -36,7 +36,9 @@ jobs:
           python-version: '3.13'
       - name: Clone Google V8
         run: |
-          python3 -m pip install wheel setuptools
+          # VPYTHON_BYPASS makes gclient's bundled gsutil 4.68 run on the
+          # system interpreter, which lacks its Python-2-era dependencies.
+          python3 -m pip install wheel setuptools six httplib2 oauth2client
           echo "::group::Clone Google V8"
           python3 setup.py checkout_v8
           echo "::endgroup::"
