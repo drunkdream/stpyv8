@@ -111,7 +111,13 @@ jobs:
           unzip -q ${{ steps.download-boost.outputs.filename }}
           cd boost_${{ steps.boost_version.outputs.snake }}
           ./bootstrap.sh
-          sudo ./b2 install -j 8 --with-system --with-python --with-filesystem --with-iostreams --with-date_time --with-thread
+          # Install to a known prefix and point BOOST_ROOT at it; on macos-15
+          # arm64 the default /usr/local/lib is not searched by clang++ and
+          # b2's install layout differs from the Intel runner.
+          BOOST_PREFIX="$GITHUB_WORKSPACE/boost-install"
+          ./b2 install -j 8 --prefix="$BOOST_PREFIX" --with-system --with-python --with-filesystem --with-iostreams --with-date_time --with-thread
+          echo "BOOST_ROOT=$BOOST_PREFIX" >> "$GITHUB_ENV"
+          ls "$BOOST_PREFIX/lib"
       - name: Restore Google V8 from cache
         id: restore-v8
         uses: actions/cache/restore@main
