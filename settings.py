@@ -248,6 +248,9 @@ elif os.name in ("posix",):
             candidate = os.path.join(os.environ["BOOST_ROOT"], subdir)
             if os.path.isdir(candidate):
                 library_dirs.add(candidate)
+        boost_include = os.path.join(os.environ["BOOST_ROOT"], "include")
+        if os.path.isdir(boost_include):
+            include_dirs.add(boost_include)
 
     extra_compile_args.append("-Wno-strict-aliasing")
     extra_compile_args.append("-Wno-array-bounds")
