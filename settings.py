@@ -237,6 +237,18 @@ elif os.name in ("posix",):
         STPYV8_BOOST_PYTHON.replace(".", ""),
     ]
 
+    # b2 install (macOS CI) installs Boost into /usr/local/lib, which modern
+    # clang++ no longer searches by default. Add the usual install prefixes so
+    # -lboost_* resolve on macOS as well as Linux (harmless on Linux).
+    for boost_lib_dir in ("/usr/local/lib", "/opt/homebrew/lib"):
+        if os.path.isdir(boost_lib_dir):
+            library_dirs.add(boost_lib_dir)
+    if "BOOST_ROOT" in os.environ:
+        for subdir in ("lib", "stage/lib"):
+            candidate = os.path.join(os.environ["BOOST_ROOT"], subdir)
+            if os.path.isdir(candidate):
+                library_dirs.add(candidate)
+
     extra_compile_args.append("-Wno-strict-aliasing")
     extra_compile_args.append("-Wno-array-bounds")
 
