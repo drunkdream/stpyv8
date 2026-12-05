@@ -139,6 +139,10 @@ jobs:
           _PYTHON_HOST_PLATFORM: macosx-11.0-arm64
       - name: Repair wheel
         run: |
+          # Boost dylibs load as @rpath/libboost_*.dylib; delocate resolves
+          # @rpath via LC_RPATH plus DYLD_LIBRARY_PATH. The CI prefix is not a
+          # system rpath, so point delocate at it explicitly before bundling.
+          export DYLD_LIBRARY_PATH="$BOOST_ROOT/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
           delocate-listdeps stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/*.whl
           delocate-wheel --require-archs arm64 stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/*.whl
       - name: Install wheel
