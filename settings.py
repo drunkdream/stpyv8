@@ -250,6 +250,13 @@ elif os.name in ("posix",):
             candidate = os.path.join(os.environ["BOOST_ROOT"], subdir)
             if os.path.isdir(candidate):
                 library_dirs.add(candidate)
+                if sys.platform in ("darwin",):
+                    # b2 installs Boost dylibs with an @rpath install name, so
+                    # -L alone is not enough: without a matching LC_RPATH the
+                    # extension cannot resolve (and delocate cannot copy) them.
+                    # delocate later rewrites these to @loader_path inside the
+                    # wheel, so the CI prefix never leaks into the artifact.
+                    extra_link_args.append(f"-Wl,-rpath,{candidate}")
         boost_include = os.path.join(os.environ["BOOST_ROOT"], "include")
         if os.path.isdir(boost_include):
             include_dirs.add(boost_include)
