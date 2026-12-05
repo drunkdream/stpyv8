@@ -78,19 +78,17 @@ gn_args = {
     "is_component_build": "false",
     "is_debug": "true" if os.environ.get("STPYV8_DEBUG") else "false",
     "treat_warnings_as_errors": "false",
-    # On Windows the STPyV8 extension is compiled with MSVC and the MSVC STL,
-    # while V8's bundled libc++ uses the `std::__Cr` inline namespace. Any V8
-    # API whose signature contains an STL type (e.g.
+    # V8's bundled libc++ puts STL types in the `std::__Cr` inline namespace,
+    # while the extension and Boost are built against the platform STL (MSVC
+    # STL on Windows, libstdc++ on Linux, system libc++ on macOS). Any V8 API
+    # whose signature contains an STL type (e.g.
     # v8::Message::PrintCurrentStackTrace(isolate, std::ostream&) or
-    # v8::platform::NewDefaultPlatform -> std::unique_ptr) then has a different
-    # mangled name in V8 than in the extension, so linking fails. Build V8
-    # against the MSVC STL on Windows to keep both sides ABI-compatible.
-    # On Linux V8 is built against libc++ by default, but the STPyV8 extension is
-    # compiled with the system gcc/libstdc++. Mixing the two STLs yields undefined
-    # libc++ symbols (std::__Cr::__shared_weak_count) when the extension is loaded,
-    # so build V8 against libstdc++ on Linux as well. macOS keeps libc++ (required
-    # there) and Windows keeps the MSVC STL.
-    "use_custom_libcxx": "false" if platform.system() in ("Linux", "Windows") else "true",
+    # v8::platform::NewDefaultPlatform -> std::unique_ptr) then gets a different
+    # mangled name in V8 than in the extension. At load time dlopen reports
+    # undefined symbols such as std::__Cr::__shared_weak_count::__get_deleter.
+    # Build V8 against the platform STL everywhere so both sides agree. On
+    # macOS "false" still means libc++ -- just the system one, not V8's copy.
+    "use_custom_libcxx": "false",
     "v8_deprecation_warnings": "true",
     "v8_enable_disassembler": "false",
     "v8_enable_i18n_support": "true",

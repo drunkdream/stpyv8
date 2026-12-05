@@ -56,7 +56,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-arm64-build-v8-${{ hashFiles('v8/src/**') }}
+          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ hashFiles('v8/src/**') }}
       - name: Build Google V8
         id: build-v8
         if: ${{ steps.restore-v8.outputs.cache-hit != 'true' }}
@@ -76,7 +76,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-arm64-build-v8-${{ hashFiles('v8/src/**') }}
+          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ hashFiles('v8/src/**') }}
   build:
     name: Build OSX ARM64 wheel (Python ${{ matrix.python-version }})
     needs: build-v8
@@ -126,7 +126,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-arm64-build-v8-${{ needs.build-v8.outputs.v8-hash
+          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ needs.build-v8.outputs.v8-hash
             }}
       - name: Install dependencies
         run: |
