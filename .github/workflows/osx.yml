@@ -115,8 +115,8 @@ jobs:
           _PYTHON_HOST_PLATFORM: macosx-10.9-x86_64
       - name: Repair wheel
         run: |
-          delocate-listdeps stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/stpyv8*.whl
-          delocate-wheel --require-archs x86_64 stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/stpyv8*.whl
+          delocate-listdeps stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/*.whl
+          delocate-wheel --require-archs x86_64 stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/*.whl
       - name: Install wheel
         run: |
           python -m pip install stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/*.whl
