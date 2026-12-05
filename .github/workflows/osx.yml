@@ -32,7 +32,7 @@ jobs:
           echo "::endgroup::"
       - name: Compute V8 hash
         id: v8-hash
-        run: echo "v8-hash=${{ hashFiles('v8/src/**') }}" >> "$GITHUB_OUTPUT"
+        run: echo "v8-hash=${{ hashFiles('v8/src/**', 'settings.py') }}" >> "$GITHUB_OUTPUT"
       - name: Restore Google V8 from cache
         id: restore-v8
         uses: actions/cache/restore@main
@@ -41,7 +41,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-build-v8-v2-${{ hashFiles('v8/src/**') }}
+          key: ${{ matrix.os }}-build-v8-v2-${{ hashFiles('v8/src/**', 'settings.py') }}
       - name: Build Google V8
         id: build-v8
         if: ${{ steps.restore-v8.outputs.cache-hit != 'true' }}
@@ -61,7 +61,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-build-v8-v2-${{ hashFiles('v8/src/**') }}
+          key: ${{ matrix.os }}-build-v8-v2-${{ hashFiles('v8/src/**', 'settings.py') }}
   build:
     name: Build OSX wheel (Python ${{ matrix.python-version }})
     needs: build-v8

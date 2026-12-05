@@ -47,7 +47,7 @@ jobs:
           echo "::endgroup::"
       - name: Compute V8 hash
         id: v8-hash
-        run: echo "v8-hash=${{ hashFiles('v8/src/**') }}" >> "$GITHUB_OUTPUT"
+        run: echo "v8-hash=${{ hashFiles('v8/src/**', 'settings.py') }}" >> "$GITHUB_OUTPUT"
       - name: Restore Google V8 from cache
         id: restore-v8
         uses: actions/cache/restore@main
@@ -56,7 +56,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ hashFiles('v8/src/**') }}
+          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ hashFiles('v8/src/**', 'settings.py') }}
       - name: Build Google V8
         id: build-v8
         if: ${{ steps.restore-v8.outputs.cache-hit != 'true' }}
@@ -76,7 +76,7 @@ jobs:
             v8/out.gn/x64.release.sample/obj/libv8_monolith.a
             v8/out.gn/x64.release.sample/icudtl.dat
             v8/include
-          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ hashFiles('v8/src/**') }}
+          key: ${{ matrix.os }}-arm64-build-v8-v2-${{ hashFiles('v8/src/**', 'settings.py') }}
   build:
     name: Build OSX ARM64 wheel (Python ${{ matrix.python-version }})
     needs: build-v8
@@ -137,6 +137,18 @@ jobs:
         env:
           ARCHFLAGS: -arch arm64
           _PYTHON_HOST_PLATFORM: macosx-11.0-arm64
+      - name: Inspect extension symbols
+        run: |
+          WHEEL=$(echo stpyv8-${{ matrix.os }}-${{ matrix.python-version }}/*.whl | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$WHEEL" -d "$TMP"
+          SO=$(find "$TMP" -name '_STPyV8*.so' | head -1)
+          echo "=== undefined __Cr symbols ==="
+          nm -u "$SO" | grep __Cr || echo "none"
+          echo "=== LC_RPATH ==="
+          otool -l "$SO" | grep -A2 LC_RPATH || echo "none"
+          echo "=== dylib dependencies ==="
+          otool -L "$SO"
       - name: Repair wheel
         run: |
           # Boost dylibs load as @rpath/libboost_*.dylib; delocate resolves
