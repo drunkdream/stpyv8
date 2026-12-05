@@ -229,8 +229,10 @@ if os.name in ("nt",):
     os.environ["DEPOT_TOOLS_WIN_TOOLCHAIN"] = "0"
 
 elif os.name in ("posix",):
+    # Boost.System has been header-only since 1.69 and Boost 1.89 removed the
+    # empty libboost_system stub entirely -- do not link it (ld would fail to
+    # find it on clean Boost 1.89 installs).
     libraries = [
-        "boost_system",
         "boost_iostreams",
         "boost_filesystem",
         "v8_monolith",
