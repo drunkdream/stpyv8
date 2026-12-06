@@ -1015,9 +1015,6 @@ class TestWrapper(unittest.TestCase):
             def say(self):
                 pass
 
-            def __del__(self):
-                owner.deleted = True  # pylint:disable=undefined-variable
-
         def test():
             with STPyV8.JSContext() as ctxt:
                 fn = ctxt.eval("(function (obj) { obj.say(); })")
