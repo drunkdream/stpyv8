@@ -9,6 +9,13 @@ on:
 env:
   V8_HOME: ${{ github.workspace }}/v8
   DEPOT_HOME: ${{ github.workspace }}/depot_tools
+  # V8 13.1's .vpython3 requires numpy==1.21.1+supported.1, which is no longer
+  # available in Chrome's artifact registry. Bypass vpython's managed env so
+  # gclient hooks and gn/ninja use the system Python instead.
+  VPYTHON_BYPASS: "manually managed python not supported by chrome operations"
+  # The post-checkout gclient sync runs V8's bundled gsutil 4.68, whose six is
+  # unusable on modern Python; skip those hooks (none are needed for the build).
+  STPYV8_V8_NOHOOKS: "1"
 jobs:
   build-v8:
     # If Google V8 is in the workflow cache, don't build it.
@@ -26,11 +33,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        # depot_tools' gsutil only supports 3.9-3.13; use a supported
+        # interpreter for gclient sync instead of the runner's default.
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - name: Clone Google V8
         run: |
-          python -m pip install wheel setuptools
+          python3 -m pip install wheel setuptools six httplib2 oauth2client
           echo "::group::Clone Google V8"
-          python setup.py checkout_v8
+          python3 setup.py checkout_v8
           echo "::endgroup::"
       - name: Compute V8 hash
         id: v8-hash
