@@ -18,7 +18,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-13]
+        # macos-13 hosted runners were retired by GitHub in December 2025.
+        # macos-15 is arm64; -intel is the x86_64 image this workflow needs.
+        os: [macos-15-intel]
     outputs:
       v8-hash: ${{ steps.v8-hash.outputs.v8-hash }}
     steps:
@@ -68,7 +70,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-13]
+        # macos-13 hosted runners were retired by GitHub in December 2025.
+        # macos-15 is arm64; -intel is the x86_64 image this workflow needs.
+        os: [macos-15-intel]
         python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
     steps:
       - name: Checkout repository
